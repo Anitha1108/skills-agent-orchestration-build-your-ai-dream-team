@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Published the first-time contributor checklist and opened a review for setup guidance.",
+      "priority": "High",
+      "summary": "Make the first contribution easier with clear setup steps, welcoming examples, and a reliable path to review."
+    },
+    {
+      "name": "API Reliability",
+      "owner": "Jordan Lee",
+      "status": "At Risk",
+      "recentActivity": "Load-test results surfaced a timeout on the busiest endpoint; an investigation is underway.",
+      "priority": "High",
+      "summary": "Improve service resilience and make it easier for contributors to spot and resolve reliability issues."
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Sam Rivera",
+      "status": "On Track",
+      "recentActivity": "The updated button and form patterns are ready for feedback from product teams.",
+      "priority": "Medium",
+      "summary": "Standardize accessible interface patterns so teams can build consistent experiences more quickly."
+    },
+    {
+      "name": "Documentation Search",
+      "owner": "Avery Chen",
+      "status": "Planning",
+      "recentActivity": "Collected search feedback and drafted a small set of discovery tasks for the next milestone.",
+      "priority": "Low",
+      "summary": "Help contributors find practical answers in project documentation with less searching and context switching."
+    }
+  ]
+}

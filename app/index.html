@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick, contributor-friendly overview of project ownership, status, activity, and priority.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+      const requiredProjectFields = ["name", "owner", "status", "recentActivity", "priority", "summary"];
+      const allowedPriorities = new Set(["high", "medium", "low"]);
+
+      function showError(message) {
+        const error = document.querySelector("#project-error");
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      function isValidProject(project) {
+        return project !== null
+          && typeof project === "object"
+          && !Array.isArray(project)
+          && requiredProjectFields.every((field) => (
+            typeof project[field] === "string" && project[field].trim().length > 0
+          ))
+          && allowedPriorities.has(project.priority.trim().toLowerCase());
+      }
+
+      function addText(parent, tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+
+      function renderProject(project, index) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.setAttribute("aria-labelledby", `project-title-${index}`);
+
+        const header = document.createElement("header");
+        header.className = "project-card__header";
+        const heading = document.createElement("div");
+        heading.className = "project-card__heading";
+        const title = addText(heading, "h3", "project-card__name", project.name);
+        title.id = `project-title-${index}`;
+        const owner = document.createElement("p");
+        owner.className = "project-card__owner";
+        owner.append("Owned by ");
+        const ownerName = document.createElement("strong");
+        ownerName.textContent = project.owner;
+        owner.append(ownerName);
+        heading.append(owner);
+
+        const badges = document.createElement("div");
+        badges.className = "project-card__badges";
+        const status = addText(badges, "span", "status-badge", project.status);
+        status.dataset.status = project.status.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        const priority = addText(badges, "span", "priority-badge", `${project.priority} priority`);
+        priority.dataset.priority = project.priority.trim().toLowerCase();
+        header.append(heading, badges);
+        card.append(header);
+
+        addText(card, "p", "project-card__summary", project.summary);
+
+        const details = document.createElement("dl");
+        details.className = "project-card__details";
+        const activityDetail = document.createElement("div");
+        activityDetail.className = "project-card__detail";
+        addText(activityDetail, "dt", "project-card__label", "Recent activity");
+        addText(activityDetail, "dd", "project-card__activity", project.recentActivity);
+        details.append(activityDetail);
+        card.append(details);
+        return card;
+      }
+
+      async function loadProjects() {
+        const container = document.querySelector("#project-grid");
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request returned ${response.status}.`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects) || !data.projects.every(isValidProject)) {
+            throw new Error("The project data must contain a projects array with a name, owner, status, recentActivity, priority, and summary for every project.");
+          }
+
+          if (data.projects.length === 0) {
+            const emptyState = document.createElement("p");
+            emptyState.className = "dashboard-empty";
+            emptyState.textContent = "No projects are listed yet. Add a project to project-data.json to get started.";
+            container.append(emptyState);
+            return;
+          }
+
+          data.projects.forEach((project, index) => {
+            container.append(renderProject(project, index + 1));
+          });
+        } catch (error) {
+          showError(`Projects could not be loaded. Check that project-data.json is valid and served from this folder, then refresh. Details: ${error.message}`);
+        } finally {
+          container.setAttribute("aria-busy", "false");
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", loadProjects);
+    </script>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <p class="dashboard-eyebrow">Team workspace</p>
+        <h1 class="dashboard-title">Project Pulse</h1>
+        <p class="dashboard-description">A clear snapshot of what the team is building, who is moving it forward, and where contributors can help next.</p>
+      </header>
+
+      <section aria-labelledby="projects-heading">
+        <h2 id="projects-heading">Projects</h2>
+        <p class="dashboard-description">Review each project’s owner, current status, latest activity, and priority.</p>
+        <p id="project-error" class="dashboard-error" role="alert" hidden></p>
+        <div id="project-grid" class="project-grid" aria-live="polite" aria-busy="true"></div>
+      </section>
+    </main>
+  </body>
+</html>
